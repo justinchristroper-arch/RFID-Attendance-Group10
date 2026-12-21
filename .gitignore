@@ -1,0 +1,17 @@
+.venv/
+.pio/
+__pycache__/
+.pytest_cache/
+database/
+logs/
+backups/
+*.log
+driver*
+firmware/src/local.h
+*.png
+.env
+tools-local/
+
+!documentation/dashboard.png
+*.bin
+*.sqlite*

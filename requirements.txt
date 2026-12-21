@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+platformio
+pytest
+httpx
+playwright

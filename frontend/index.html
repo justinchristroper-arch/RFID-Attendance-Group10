@@ -1,0 +1,105 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CampusTap · Presensi kelas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183932;background:#f3f6f4;font:15px/1.5 'Segoe UI',sans-serif}aside{position:fixed;inset:0 auto 0 0;width:224px;background:#103932;color:white;padding:30px 16px;display:flex;flex-direction:column}strong{display:flex;align-items:center;gap:11px;font-size:23px;letter-spacing:-1px;margin:0 10px 40px}nav{display:grid;gap:6px}nav button{background:none;text-align:left;color:#cfdfd9;display:flex;gap:14px;align-items:center}nav .on{background:#d9f49a;color:#133a31}aside footer{margin-top:auto;padding:10px;color:#b8d0c7;font-size:13px}main{margin-left:224px;padding:0 4% 36px;max-width:1550px}header,.row,form,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,.row{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #d2ded9;margin-bottom:24px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-.8px}h2{font-size:19px}p{color:#526b64;margin:5px 0}small{font:700 11px/1.6 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}button,input,select{font:inherit;border:1px solid #bccfc7;border-radius:7px;padding:10px 14px;max-width:100%;min-width:0;color:inherit;background:white}button{background:#12644e;color:white;border:0;font-weight:600;cursor:pointer}button:hover{filter:brightness(1.12);text-decoration:underline}button:disabled{opacity:.55;cursor:default}.soft{background:#e6efe9;color:#185342}article,details{background:white;border:1px solid #d9e3dd;border-radius:12px;overflow:auto;margin-bottom:18px}.pad,article>.row,details{padding:18px 22px}.hero{background:#144b40;color:white;border-radius:13px;padding:26px 30px}.hero h2{font-size:26px;overflow-wrap:anywhere}.hero p,.hero small{color:#d3e7dd}.hero form{margin-top:19px}.hero input{flex:1;color:#163d34;min-width:180px}.hero button{background:#d9f49a;color:#153b30}.hero .end{background:transparent;color:white;border:1px solid #99baae}.metrics{display:flex;margin:20px 0;background:white;padding:19px 0;border:1px solid #d9e3dd;border-radius:12px}.metrics div{flex:1;padding:0 6%;border-right:1px solid #dae4df}.metrics div:last-child{border:0}.metrics b{display:block;font-size:29px}.metrics small{color:#536d63}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}th,td{padding:12px 20px;border-top:1px solid #e4ebe7}th{font-size:12px;background:#f6f9f7;color:#506960}code{font-size:13px}.tag,#status{display:inline-block;background:#ffefdb;color:#863e11;padding:5px 11px;border-radius:6px;font-size:13px;font-weight:600}.good,#status.good{background:#ddf4e6;color:#146144}.empty{padding:40px 22px;text-align:center}#notice:not(:empty),#mode:not(:empty){padding:15px;background:#fff0c9;margin-bottom:16px;border-radius:8px}summary{cursor:pointer;font-weight:600}details{margin-top:20px}li{margin:7px 0}dialog{max-width:min(460px,94vw);border:none;border-radius:14px;padding:26px;color:inherit}dialog::backdrop{background:#06241e99}dialog input{width:100%}dialog form{margin-top:18px}.guide{margin:18px 0;color:#526b64;font-size:14px}.guide b{color:#165b48}#controls input{flex:1}#filter{max-width:min(100%,420px)}
+@media(max-width:900px){aside{position:static;width:auto;padding:15px}strong{margin:0 0 14px}aside footer{display:none}nav{grid-template-columns:repeat(3,1fr)}nav button{justify-content:center;font-size:13px;padding:9px 2px;gap:5px}main{margin:0}header{padding:14px 0;margin-bottom:15px}.hero{padding:20px}.metrics div{padding:0 3%}.metrics small{font-size:10px}form input{width:100%;flex:auto!important}h1{font-size:23px}td,th{padding:10px}.pad,article>.row{padding:14px}}@media(max-width:540px){nav svg{display:none}.hero button{flex:auto}#status{font-size:12px}.metrics b{font-size:23px}}
+</style>
+<aside><strong><svg width="36" height="34" viewBox="0 0 38 34" fill="none" stroke="#d9f49a" stroke-width="2.6"><rect x="2" y="6" width="22" height="24" rx="3"/><path d="M7 18l4 4 8-9M28 9q6 8 0 16M33 5q8 12 0 24"/></svg>CampusTap</strong><nav></nav><footer>BINUS University<br>Embedded Systems · 10</footer></aside>
+<main><header><h1></h1><div class=actions><span id=status>Memeriksa alat…</span><button class=soft onclick="guide.showModal()">Panduan</button></div></header>
+<div id=notice role=alert></div><div id=mode role=status></div><div id=controls></div><div id=view></div></main>
+<dialog id=guide><h2>Cara menggunakan CampusTap</h2><ol><li>Colok ESP32, buka START.bat dan tunggu <b>Alat online</b>.</li><li>Untuk kartu baru, buka Mahasiswa, tambahkan nama dan NIM, pilih Daftarkan kartu lalu tap sekali. Kartu lama bisa langsung dipakai.</li><li>Di Presensi, ketik atau pilih kelas lalu klik Mulai sesi.</li><li>Tap satu kartu lalu angkat. Hijau berarti hadir. Jika merah, lihat alasan di Aktivitas. Kuning tetap berarti alat siap. Merah dan kuning bergantian berarti periksa koneksi.</li><li>Pilih Sesi baru untuk mengulang kelas atau berganti kelas. Akhiri sesi bila selesai. Semua hasil tersimpan di Rekap.</li></ol><button onclick="guide.close()">Mengerti</button></dialog>
+<dialog id=change><h2 id=title></h2><p id=description></p><form id=transition><input name=course list=courses required maxlength=100 aria-label="Kelas berikutnya"><button type=button class=soft onclick="change.close()">Batal</button><button id=confirmAction>Lanjutkan</button></form></dialog>
+<datalist id=courses></datalist>
+<script>
+
+
+const $=s=>document.querySelector(s), pages=['Presensi','Aktivitas','Mahasiswa','Sesi kelas','Rekap','Perangkat']
+let page=0,data,version='',busy=false
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const date=t=>t?new Date(t*1000).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—'
+const badge=(s,g)=>'<span class="tag '+(g?'good':'')+'">'+esc(s)+'</span>'
+const table=(title,heads,rows,empty)=>'<article><div class=row><h2>'+title+'</h2><small>WIB</small></div>'+(rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class=empty>'+empty+'</p>')+'</article>'
+const icons=['M3 3h18v18H3z M7 12l3 3 7-7','M2 12h5l3-8 4 16 3-8h5','M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M1 21a7 6 0 0 1 14 0 M19 7v8 M15 11h8','M3 5h18v16H3z M3 10h18 M7 2v6 M17 2v6','M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5','M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3']
+const labels={accepted:'Hadir',duplicate:'Sudah hadir',closed:'Sesi belum dibuka',unknown:'Kartu belum terdaftar',registered:'Kartu terdaftar',disabled:'Kartu nonaktif',card_taken:'Kartu sudah terpakai',reader_error:'Periksa alat'}
+function transitionTo(next){
+ const live=data.sessions.find(x=>!x.ended)
+ $('#title').textContent=next?'Mulai sesi baru?':'Akhiri sesi?'
+ $('#description').textContent='Kehadiran '+live.course+' akan disimpan di Rekap.'+(next?' Gunakan nama yang sama untuk mengulang atau masukkan kelas lain. Jumlah hadir mulai dari nol.':'')
+ const field=$('#transition input')
+ field.hidden=field.disabled=!next
+ field.value=live.course
+ $('#transition').dataset.path=(next?'restart/':'close/')+live.id
+ $('#confirmAction').textContent=next?'Mulai sesi baru':'Ya, akhiri'
+ $('#change').showModal()
+ if(next)field.select()
+}
+function go(i){
+ page=i
+ $('nav').innerHTML=pages.map((x,j)=>'<button class="'+(i===j?'on':'')+'" onclick="go('+j+')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="'+icons[j]+'"/></svg>'+x+'</button>').join('')
+ $('h1').textContent=pages[i]
+ $('#controls').innerHTML=({2:'<article class=pad><form id=students><input name=name required maxlength=80 placeholder="Nama mahasiswa" aria-label="Nama mahasiswa"><input name=nim required pattern="[A-Za-z0-9\\-]{1,24}" placeholder="NIM" aria-label=NIM><button>Tambah mahasiswa</button></form></article>',4:'<article class=pad><select aria-label=Sesi id=filter onchange=draw()></select> <input type=search id=query oninput=draw() placeholder="Cari nama atau NIM" aria-label="Cari mahasiswa"></article>'})[i]||''
+ if(data)draw()
+}
+function draw(){
+ let {students,sessions,records,events,cards,enrollment,device}=data
+ let live=sessions.find(x=>!x.ended),d=device[0],online=d&&data.now-d.seen<16
+ $('#status').textContent=online?(d.reader?'● Alat online':'● Periksa RC522'):'○ Alat offline'
+ let name=n=>esc(students.find(x=>x.nim===n)?.name||'—')
+ let count=id=>records.filter(x=>x.session===id).length
+ $('#mode').innerHTML=enrollment.length?'Pendaftaran kartu untuk <b>'+name(enrollment[0].nim)+'</b> · Tap satu kartu. Presensi dijeda sampai pendaftaran selesai. <button onclick="post(\'cancel\')">Batal</button>':''
+ $('#status').className=online&&d.reader?'good':''
+ $('#courses').innerHTML=[...new Set(sessions.map(x=>x.course))].map(x=>'<option value="'+esc(x)+'"></option>').join('')
+ const hero='<section class=hero>'+(live?
+ '<div class=row><div><small>● Sesi aktif · #'+live.id+'</small><h2>'+esc(live.course)+'</h2><p>Mulai '+date(live.started)+' WIB</p></div><div class=actions><button onclick="transitionTo(true)">Sesi baru</button><button class=end onclick="transitionTo(false)">Akhiri sesi</button></div></div>':
+ '<small>Belum ada sesi aktif</small><h2>Buka presensi kelas</h2><p>Pilih kelas sebelumnya atau ketik nama mata kuliah dan kode kelas.</p><form id=sessions><input name=course list=courses required maxlength=100 placeholder="Contoh: Embedded Systems · LA01" aria-label="Mata kuliah dan kelas"><button>Mulai sesi</button></form>')+'</section><div class=guide>'+(enrollment.length?'Selesaikan pendaftaran kartu sebelum melanjutkan.':!online||!d.reader?'Periksa koneksi alat sebelum tap. Buka menu Perangkat untuk bantuan.':live?'<b>Siap menerima tap.</b> Tempel kartu satu kali lalu angkat. Hijau berarti hadir, merah berarti ditolak.':'<b>1.</b> Mulai sesi　 <b>2.</b> Tap kartu terdaftar　 <b>3.</b> Akhiri sesi dan lihat Rekap')+'</div>'
+ let feed=()=>table(page?'60 tap terakhir':'Tap terakhir · semua sesi',['Waktu','Mahasiswa','UID kartu','Hasil'],events.slice(0,page?60:6).map(x=>[date(x.at),name(x.nim),'<code>'+esc(x.uid)+'</code>',badge(labels[x.result]||x.result,['accepted','registered'].includes(x.result))]),'Belum ada tap. Hasil akan muncul otomatis.')
+ let html
+ if(page===0)html=hero+'<div class=metrics>'+[['Hadir di sesi ini',live?count(live.id):'—'],['Mahasiswa',students.length],['Kartu',cards.length]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')+'</div>'+feed()
+ if(page===1)html=feed()
+ if(page===2){
+   const card=c=>{
+     const off=data.disabled.some(x=>x.uid===c.uid)
+     return '<div class=row><code>'+c.uid+'</code> '+badge(off?'Nonaktif':'Aktif',!off)+' <button onclick="post(\'cards/'+c.uid+'/'+(off?'enable':'disable')+'\')">'+(off?'Aktifkan':'Nonaktifkan')+'</button></div>'
+   }
+   html=table('Daftar mahasiswa',['Name','NIM','Kartu terdaftar',''],students.map(x=>[esc(x.name),esc(x.nim),cards.filter(c=>c.nim===x.nim).map(card).join('')||'—','<button onclick="post(\'enroll/'+x.nim+'\')">Daftarkan kartu</button>']),'Add a student above, then choose Daftarkan kartu and tap.')
+ }
+ if(page===3)html=hero+'<br>'+table('Riwayat sesi',['Kelas','Mulai','Selesai','Hadir di sesi ini'],sessions.map(x=>['#'+x.id+' · '+esc(x.course),date(x.started),x.ended?date(x.ended):badge('Aktif',true),count(x.id)]),'Belum ada sesi.')
+ if(page===4){
+ let f=$('#filter'),v=f.value,q=$('#query').value.toLowerCase()
+ f.innerHTML='<option value="">Semua sesi</option>'+sessions.map(x=>'<option value="'+x.id+'">#'+x.id+' · '+esc(x.course)+'</option>').join('')
+ f.value=v
+ html=table('Rekap kehadiran',['Mahasiswa','NIM','Sesi','Waktu hadir'],records.filter(x=>(!v||x.session==v)&&(name(x.nim)+x.nim).toLowerCase().includes(q)).map(x=>[name(x.nim),esc(x.nim),'#'+x.session+' · '+esc(sessions.find(s=>s.id===x.session).course),date(x.at)]),'Tidak ada kehadiran yang cocok.')
+ }
+ if(page===5)html='<article class=pad><h2>'+esc(d?.name||'Menunggu ESP32')+'</h2><p>Kontak terakhir · '+date(d?.seen)+' WIB</p><p>Alat mengirim kabar setiap 5 detik. Jika offline lebih dari 16 detik, periksa USB dan pastikan laptop memakai Wi-Fi yang sama dengan ESP32.</p></article>'
+ if($('#view').dataset.page!==String(page)||!$('#view').contains(document.activeElement)||!document.activeElement.matches('input')){
+   $('#view').innerHTML=html
+   $('#view').dataset.page=page
+ }else{
+   const next=document.createElement('div')
+   next.innerHTML=html
+   if(next.querySelector('#sessions')){ $('#view').querySelector('article')?.replaceWith(next.querySelector('article'));return }
+   $('#view').replaceChildren(...next.childNodes)
+ }
+}
+async function poll(force=false){
+ if(busy)return
+ busy=true
+ try{let r=await fetch('/state');if(!r.ok)throw Error()
+ let next=await r.json(),sig=JSON.stringify({...next,now:undefined,device:next.device.map(d=>[d.name,d.reader,next.now-d.seen<16,page===5?d.seen:0])})
+ data=next;$('#view').inert=false
+ if(force||version!==sig){draw();version=sig}
+ if($('#status').textContent==='Server terputus')draw()
+ }catch{$('#status').className='';$('#status').textContent='Server terputus';$('#view').inert=true;version=''}finally{busy=false}
+}
+async function post(path,body){
+ $('#notice').textContent=''
+ try{let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Campus':'1'},body:JSON.stringify(body)})
+ if(!r.ok){let e=await r.json();throw Error(typeof e.detail==='string'?e.detail:'Periksa isian formulir.')}
+ document.activeElement.blur()
+ if(path==='students')$('#students')?.reset()
+ $('#change').close()
+ await poll(true)
+ }catch(e){$('#notice').textContent=e.message}
+}
+document.onsubmit=e=>{e.preventDefault();post(e.target.dataset.path||e.target.id,Object.fromEntries(new FormData(e.target)))}
+go(0);poll();setInterval(poll,1500)
+</script></html>
