@@ -5,6 +5,12 @@ CampusTap mencatat kehadiran mahasiswa melalui kartu RFID. ESP32 mengirim UID me
 
 ![Tampilan dashboard dengan data uji](documentation/dashboard.png)
 
+## Diagram blok dan skema listrik
+
+![Diagram blok CampusTap](documentation/diagram-blok.png)
+
+![Skema listrik CampusTap](documentation/skema-listrik.png)
+
 ## Persiapan pertama
 
 1. Gunakan Windows dengan Python 3.10, Git, driver CP210x dan koneksi internet untuk instalasi. Unduh atau clone repository ini, lalu jalankan SETUP.bat.

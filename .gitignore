@@ -22,3 +22,6 @@ tools-local/
 *.zip
 tmp/
 .env.*
+
+!documentation/diagram-blok.png
+!documentation/skema-listrik.png

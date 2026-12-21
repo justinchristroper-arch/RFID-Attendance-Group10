@@ -12,6 +12,12 @@ flowchart LR
  H["Application · Dashboard"] -->|GET /state setiap 1,5 s| E
 ```
 
+## Diagram blok dan skema listrik
+
+![Diagram blok CampusTap](diagram-blok.png)
+
+![Skema listrik CampusTap](skema-listrik.png)
+
 ## Pemeriksaan perangkat
 
 Prototipe menggunakan ESP32-D0WD-V3, flash 4 MB, CP2102 dan RC522 melalui SPI.
