@@ -15,3 +15,10 @@ tools-local/
 !documentation/dashboard.png
 *.bin
 *.sqlite*
+*.pdf
+*.key
+*.part
+*.db
+*.zip
+tmp/
+.env.*

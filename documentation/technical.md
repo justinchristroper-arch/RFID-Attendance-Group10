@@ -64,3 +64,7 @@ Mengapa dua tap bersamaan aman? Transaksi BEGIN IMMEDIATE mengurutkan perubahan.
 
 Kartu putih terdaftar lewat ESP32. Tap tanpa sesi menghasilkan closed. Sesi uji #2 menerima satu kehadiran pukul 23.02.28 WIB. Tap ulang menghasilkan duplicate dan gantungan biru menghasilkan unknown. Jumlah kehadiran tetap satu. Setelah sesi ditutup lewat Edge, filter Records untuk sesi #2 masih menampilkan kehadiran itu. Gantungan biru sengaja belum dipasangkan. Uji dua mahasiswa baru lulus pada database sementara.
 POST /restart/{sid} menerima course. Dalam satu transaksi, server menutup sesi aktif yang sesuai dan membuka sesi baru. Konflik sesi atau pendaftaran yang belum selesai menghasilkan HTTP 409.
+
+### Perubahan pemilik kartu
+
+POST /ownership/{uid} menerima owner (NIM saat ini) dan target (NIM penerima atau null untuk melepas kartu). Server memeriksa pemilik lama dalam transaksi yang sama dengan perubahan. Jika pendaftaran sedang aktif, pemilik sudah berubah, atau penerima tidak valid, server mengembalikan 409. Pelepasan mengosongkan relasi pemilik dan mempertahankan referensi UID pada records. Rekap menggunakan NIM saat kehadiran dicatat.

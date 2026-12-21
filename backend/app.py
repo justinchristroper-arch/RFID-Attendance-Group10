@@ -63,14 +63,14 @@ def now():
 @app.get("/state")
 def state():
     with transaction(False) as q:
-        return {**{t:[dict(r) for r in q("select * from "+t+" order by rowid desc"+(" limit 60" if t=="events" else ""))]
+        return {**{t:[dict(r) for r in q("select * from "+t+(" where nim is not null" if t=="cards" else "")+" order by rowid desc"+(" limit 60" if t=="events" else ""))]
                    for t in ("students","sessions","cards","disabled","records","events","device","enrollment")}, "now":now()}
 
 @app.post("/cards/{uid}/{action}")
 def toggle(uid:str,action:str):
     with transaction() as q:
         check(action in ("enable","disable"),"Invalid action")
-        check(q("select 1 from cards where uid=?",(uid,)).fetchone(),"Unknown card")
+        check(q("select 1 from cards where uid=? and nim is not null",(uid,)).fetchone(),"Kartu sudah dilepas.")
         if action=="disable":
             q("insert or ignore into disabled values(?)",(uid,))
         else:
@@ -85,6 +85,21 @@ class Student(Input):
 
 class Course(Input):
     course:str=Field(min_length=1,max_length=100)
+
+class Ownership(Input):
+    owner:str
+    target:str | None
+
+@app.post("/ownership/{uid}")
+def ownership(uid:str,change:Ownership):
+    with transaction() as q:
+        check(not q("select 1 from enrollment").fetchone(),"Selesaikan atau batalkan pendaftaran kartu dahulu.")
+        if change.target is not None:
+            check(change.target!=change.owner and q("select 1 from students where nim=?",(change.target,)).fetchone(),"Pilih mahasiswa lain.")
+        # Keep the UID referenced by historical records, removing only its assignment.
+        check(q("update cards set nim=? where uid=? and nim=?",(change.target,uid,change.owner)).rowcount,"Pemilik kartu sudah berubah. Periksa daftar terbaru.")
+        if change.target is None:
+            q("delete from disabled where uid=?",(uid,))
 
 class Device(Input):
     device:str=Field(pattern="^[a-zA-Z0-9_-]{1,40}$")
@@ -146,7 +161,7 @@ def tap(d:Tap):
     with transaction() as q:
         seen(q,d)
         target=q("select nim from enrollment").fetchone()
-        owner=q("select nim from cards where uid=?",(uid,)).fetchone()
+        owner=q("select nim from cards where uid=? and nim is not null",(uid,)).fetchone()
         live=q("select id from sessions where ended is null").fetchone()
         nim=owner[0] if owner else None
         if not d.reader:
@@ -156,7 +171,7 @@ def tap(d:Tap):
                 result="card_taken"
             else:
                 nim=target[0]
-                q("insert into cards values(?,?)",(uid,nim))
+                q("insert into cards(uid,nim) values(?,?) on conflict(uid) do update set nim=excluded.nim",(uid,nim))
                 result="registered"
             q("delete from enrollment")
         elif not owner:

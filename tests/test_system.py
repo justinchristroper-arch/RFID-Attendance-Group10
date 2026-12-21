@@ -34,3 +34,17 @@ def test_workflow(tmp_path,monkeypatch):
     assert tap("00AB1234")=="closed"
     a.initialize()
     assert len(state()["records"])==2 and state()["sessions"][0]["ended"]
+    old=state()["records"]
+    path="/ownership/00AB1234"
+    assert c.post(path,json={"owner":"01","target":"02"}).is_success
+    assert c.post(path,json={"owner":"01","target":None}).status_code==409
+    c.post("/sessions",json={"course":"Second"})
+    assert tap("00AB1234")=="accepted"
+    assert state()["records"][0]["nim"]=="02"
+    assert tap("00010203040506")=="duplicate"
+    assert c.post(path,json={"owner":"02","target":None}).is_success
+    assert tap("00AB1234")=="unknown"
+    c.post("/enroll/01")
+    assert tap("00AB1234")=="registered"
+    assert tap("00AB1234")=="accepted"
+    assert state()["records"][-2:]==old

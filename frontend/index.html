@@ -8,6 +8,20 @@
 <div id=notice role=alert></div><div id=mode role=status></div><div id=controls></div><div id=view></div></main>
 <dialog id=guide><h2>Cara menggunakan CampusTap</h2><ol><li>Colok ESP32, buka START.bat dan tunggu <b>Alat online</b>.</li><li>Untuk kartu baru, buka Mahasiswa, tambahkan nama dan NIM, pilih Daftarkan kartu lalu tap sekali. Kartu lama bisa langsung dipakai.</li><li>Di Presensi, ketik atau pilih kelas lalu klik Mulai sesi.</li><li>Tap satu kartu lalu angkat. Hijau berarti hadir. Jika merah, lihat alasan di Aktivitas. Kuning tetap berarti alat siap. Merah dan kuning bergantian berarti periksa koneksi.</li><li>Pilih Sesi baru untuk mengulang kelas atau berganti kelas. Akhiri sesi bila selesai. Semua hasil tersimpan di Rekap.</li></ol><button onclick="guide.close()">Mengerti</button></dialog>
 <dialog id=change><h2 id=title></h2><p id=description></p><form id=transition><input name=course list=courses required maxlength=100 aria-label="Kelas berikutnya"><button type=button class=soft onclick="change.close()">Batal</button><button id=confirmAction>Lanjutkan</button></form></dialog>
+<style>
+.cardline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;white-space:normal}
+.cardline button{font-size:14px;padding:8px 10px}
+.danger{color:#9c3222;background:#ffece7}
+#ownership select{width:100%}
+#ownership label{width:100%}
+#ownership p{overflow-wrap:anywhere}
+</style>
+<dialog id=cardDialog><form id=ownership>
+<h2></h2><p id=cardInfo></p>
+<label>Pemilik baru<select name=target required></select></label>
+<p id=cardHint></p><p role=alert id=cardError></p>
+<div class=actions><button type=button class=soft onclick="$('#cardDialog').close()">Batal</button><button type=submit></button></div>
+</form></dialog>
 <datalist id=courses></datalist>
 <script>
 
@@ -31,6 +45,26 @@ function transitionTo(next){
  $('#confirmAction').textContent=next?'Mulai sesi baru':'Ya, akhiri'
  $('#change').showModal()
  if(next)field.select()
+}
+function manageCard(uid,move){
+ const card=data.cards.find(c=>c.uid===uid)
+ const owner=data.students.find(s=>s.nim===card.nim)
+ const form=$('#ownership'), select=form.elements.target
+ form.dataset.owner=card.nim
+ form.dataset.uid=uid
+ form.querySelector('h2').textContent=move?'Pindahkan kartu':'Lepas kartu?'
+ $('#cardInfo').textContent=uid+' · '+owner.name+' ('+owner.nim+')'
+ const others=data.students.filter(s=>s.nim!==card.nim)
+ select.replaceChildren(new Option('Pilih mahasiswa',''),...others.map(s=>new Option(s.name+' · '+s.nim,s.nim)))
+ select.disabled=!move
+ select.parentElement.hidden=!move
+ const submit=form.querySelector('[type=submit]')
+ submit.className=move?'':'danger'
+ submit.textContent=move?'Konfirmasi pemindahan':'Ya, lepas kartu'
+ submit.disabled=move&&!others.length
+ $('#cardError').textContent=''
+ $('#cardHint').textContent=move&&!others.length?'Tambahkan mahasiswa tujuan lewat formulir di atas daftar terlebih dahulu.':(move?'Tap berikutnya akan mengikuti pemilik baru. Status aktif atau nonaktif tetap sama.':'Kartu akan dihapus dari daftar pemilik ini dan bisa didaftarkan ulang. Data mahasiswa tetap ada.')+' Riwayat presensi tidak berubah.'
+ $('#cardDialog').showModal()
 }
 function go(i){
  page=i
@@ -58,9 +92,12 @@ function draw(){
  if(page===2){
    const card=c=>{
      const off=data.disabled.some(x=>x.uid===c.uid)
-     return '<div class=row><code>'+c.uid+'</code> '+badge(off?'Nonaktif':'Aktif',!off)+' <button onclick="post(\'cards/'+c.uid+'/'+(off?'enable':'disable')+'\')">'+(off?'Aktifkan':'Nonaktifkan')+'</button></div>'
+     return `<div class=cardline><code>${esc(c.uid)}</code> ${badge(off?'Nonaktif':'Aktif',!off)}
+       <button class=soft onclick="post('cards/${c.uid}/${off?'enable':'disable'}')">${off?'Aktifkan':'Nonaktifkan'}</button>
+       <button class=soft onclick="manageCard('${c.uid}',true)">Pindahkan kartu</button>
+       <button class=danger onclick="manageCard('${c.uid}',false)">Lepas kartu</button></div>`
    }
-   html=table('Daftar mahasiswa',['Name','NIM','Kartu terdaftar',''],students.map(x=>[esc(x.name),esc(x.nim),cards.filter(c=>c.nim===x.nim).map(card).join('')||'—','<button onclick="post(\'enroll/'+x.nim+'\')">Daftarkan kartu</button>']),'Add a student above, then choose Daftarkan kartu and tap.')
+   html='<p class=guide>Untuk mengganti pemilik, tambahkan mahasiswa tujuan lalu pilih <b>Pindahkan kartu</b>. Untuk kartu baru, pilih <b>Daftarkan kartu</b> lalu tap sekali.</p>'+table('Daftar mahasiswa',['Nama','NIM','Kartu terdaftar',''],students.map(x=>[esc(x.name),esc(x.nim),cards.filter(c=>c.nim===x.nim).map(card).join('')||'Belum ada kartu','<button onclick="post(\'enroll/'+x.nim+'\')">Daftarkan kartu</button>']),'Tambahkan mahasiswa melalui formulir di atas.')
  }
  if(page===3)html=hero+'<br>'+table('Riwayat sesi',['Kelas','Mulai','Selesai','Hadir di sesi ini'],sessions.map(x=>['#'+x.id+' · '+esc(x.course),date(x.started),x.ended?date(x.ended):badge('Aktif',true),count(x.id)]),'Belum ada sesi.')
  if(page===4){
@@ -96,10 +133,19 @@ async function post(path,body){
  if(!r.ok){let e=await r.json();throw Error(typeof e.detail==='string'?e.detail:'Periksa isian formulir.')}
  document.activeElement.blur()
  if(path==='students')$('#students')?.reset()
+ if(path.startsWith('ownership/')){
+   $('#cardDialog').close()
+   $('#notice').textContent=body.target?'Kartu berhasil dipindahkan.':'Kartu dilepas dan bisa didaftarkan ulang.'
+ }
  $('#change').close()
  await poll(true)
- }catch(e){$('#notice').textContent=e.message}
+ }catch(e){$($('#cardDialog').open?'#cardError':'#notice').textContent=e.message}
 }
-document.onsubmit=e=>{e.preventDefault();post(e.target.dataset.path||e.target.id,Object.fromEntries(new FormData(e.target)))}
+document.onsubmit=e=>{
+ e.preventDefault()
+ const f=e.target
+ if(f.id==='ownership')return post('ownership/'+f.dataset.uid,{owner:f.dataset.owner,target:f.elements.target.disabled?null:f.elements.target.value})
+ post(f.dataset.path||f.id,Object.fromEntries(new FormData(f)))
+}
 go(0);poll();setInterval(poll,1500)
 </script></html>

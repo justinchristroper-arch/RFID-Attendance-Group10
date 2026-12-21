@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
     page.set_default_timeout(6000)
     page.goto(url)
     page.wait_for_selector("#sessions")
-
+    page.screenshot(path="desk.png")
     def restart():
         global server,thread
         server.should_exit=True
@@ -51,7 +51,6 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
     click("Presensi")
     assert tap()=="accepted"
     page.wait_for_selector(".tag:text-is('Hadir')")
-    page.screenshot(path="documentation/dashboard.png",full_page=True)
     server.should_exit=True
     thread.join()
     page.wait_for_selector("text=Server terputus")
@@ -73,6 +72,24 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
     assert page.locator("tbody tr").count()==2
     page.select_option("#filter","1")
     page.wait_for_selector("text=Test Student")
+    click("Mahasiswa")
+    page.fill("[name=name]","Other Student")
+    page.fill("[name=nim]","02")
+    click("Tambah mahasiswa")
+    page.get_by_text("Other Student",exact=True).wait_for()
+    click("Pindahkan kartu")
+    page.select_option("#ownership select","02")
+    click("Konfirmasi pemindahan")
+    page.locator("tbody tr").filter(has_text="Other Student").get_by_text("00112233").wait_for()
+    click("Lepas kartu")
+    click("Ya, lepas kartu")
+    page.locator("tbody code").wait_for(state="hidden")
+    assert tap()=="unknown"
+    page.locator("tbody tr").filter(has_text="Test Student").get_by_text("Daftarkan kartu").click()
+    page.locator("#mode button").wait_for()
+    assert tap()=="registered"
+    click("Rekap")
+    assert page.locator("tbody tr").filter(has_text="Test Student").count()==2
     page.set_viewport_size({"width":375,"height":740})
     click("Presensi")
     assert page.evaluate("document.documentElement.scrollWidth<=375")

@@ -34,3 +34,9 @@ Untuk demo cukup hubungkan laptop ke hotspot yang dikonfigurasi (2,4 GHz), colok
 Gunakan hotspot pribadi 2,4 GHz yang mengizinkan komunikasi antarklien bila jaringan kampus memblokirnya. Server mengirim nama jaringan aktif dan IPv4 laptop lewat USB. Heartbeat dan absensi tetap menggunakan Wi-Fi. Jika nama atau sandi jaringan berubah, gunakan FLASH_ESP32.bat untuk mengisi ulang profil hotspot pada board yang sama. Cadangan flash disimpan di folder backups. Jangan bagikan backups, database, firmware/.pio atau local.h. HTTP tanpa enkripsi ditujukan untuk jaringan demo tepercaya. Jika perlu, batasi aturan masuk TCP 8765 ke IP ESP32 dan profil Private. Belum ada aturan khusus yang dibuat. Jika port terpakai, periksa logs/server.log dan aplikasi pemilik port. Jangan menghentikan proses lain secara paksa.
 
 Lihat [arsitektur, API dan hasil uji](documentation/technical.md).
+
+## Mengganti kartu atau pemilik
+
+Di menu **Mahasiswa**, tambahkan mahasiswa tujuan terlebih dahulu. Pilih **Pindahkan kartu** pada pemilik lama, pilih nama dan NIM penerima, lalu konfirmasi. Status aktif atau nonaktif kartu tetap sama.
+
+Pilih **Lepas kartu** jika kartu belum memiliki pemilik baru. Setelah dilepas, kartu tidak bisa mencatat kehadiran sampai didaftarkan kembali. Untuk memasangkan kartu pengganti, pilih **Daftarkan kartu** pada baris mahasiswa yang sesuai dan tap sekali. Riwayat lama tetap tercatat atas nama mahasiswa semula.
